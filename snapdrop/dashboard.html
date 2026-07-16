@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — SnapDrop</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/animations.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="/" class="header__logo">🔗 SnapDrop</a>
+      <nav class="header__nav">
+        <a href="/" class="btn btn--secondary btn--sm">+ New Snap</a>
+        <button id="theme-toggle" class="btn btn--ghost btn--sm">🌙</button>
+        <div id="auth-section" class="auth-section"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main" style="max-width: 1000px;">
+    <div class="animate-fade-in-up">
+      <h1 style="margin-bottom: 24px;">Your Dashboard</h1>
+      
+      <div id="loading-state" class="empty-state">
+        <div class="loading-spinner"></div>
+        <p style="margin-top: 16px;">Loading your snaps...</p>
+      </div>
+
+      <div id="error-state" class="empty-state" style="display:none">
+        <span class="empty-state__icon">🔒</span>
+        <h2>Please Log In</h2>
+        <p class="text-muted" style="margin: 16px 0;">You need to be logged in to view your dashboard.</p>
+        <a href="/api/auth/google" class="btn btn--primary">Login with Google</a>
+      </div>
+
+      <div id="empty-snaps-state" class="empty-state" style="display:none">
+        <span class="empty-state__icon">📭</span>
+        <h2>No Snaps Yet</h2>
+        <p class="text-muted" style="margin: 16px 0;">You haven't created any snaps while logged in.</p>
+        <a href="/" class="btn btn--primary">Create a Snap</a>
+      </div>
+
+      <div id="snaps-container" style="display:none">
+        <div class="card card--elevated">
+          <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th style="padding: 12px; color: var(--text-muted); font-weight: 500;">Type</th>
+                <th style="padding: 12px; color: var(--text-muted); font-weight: 500;">Link</th>
+                <th style="padding: 12px; color: var(--text-muted); font-weight: 500;">Created</th>
+                <th style="padding: 12px; color: var(--text-muted); font-weight: 500;">Expires</th>
+                <th style="padding: 12px; color: var(--text-muted); font-weight: 500;">Views</th>
+                <th style="padding: 12px; color: var(--text-muted); font-weight: 500; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="snaps-list">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      SnapTheme.init();
+      
+      try {
+        const res = await fetch('/api/user/snaps');
+        if (!res.ok) throw new Error('Unauthorized');
+        
+        const data = await res.json();
+        
+        document.getElementById('loading-state').style.display = 'none';
+        
+        if (data.snaps.length === 0) {
+          document.getElementById('empty-snaps-state').style.display = 'block';
+        } else {
+          document.getElementById('snaps-container').style.display = 'block';
+          const tbody = document.getElementById('snaps-list');
+          
+          data.snaps.forEach(snap => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid var(--border)';
+            
+            const isExpired = new Date(snap.expires_at) < new Date();
+            const status = snap.is_burned ? '🔥 Burned' : (isExpired ? '⌛ Expired' : 'Active');
+            
+            tr.innerHTML = `
+              <td style="padding: 16px 12px;">${snap.type === 'text' ? '📝 Text' : '📁 Files'}</td>
+              <td style="padding: 16px 12px;">
+                <a href="/s/${snap.slug || snap.id}" class="text-primary" style="text-decoration: underline;">/s/${snap.slug || snap.id}</a>
+                ${snap.has_password ? '<span title="Password Protected">🔒</span>' : ''}
+              </td>
+              <td style="padding: 16px 12px; color: var(--text-muted);">${SnapUtils.timeAgo(snap.created_at)}</td>
+              <td style="padding: 16px 12px; color: var(--text-muted);">${status === 'Active' ? SnapUtils.timeUntil(snap.expires_at) : status}</td>
+              <td style="padding: 16px 12px; color: var(--text-muted);">${snap.view_count}</td>
+              <td style="padding: 16px 12px; text-align: right;">
+                <button class="btn btn--danger btn--sm" onclick="deleteSnap('${snap.id}')" ${status !== 'Active' ? 'disabled' : ''}>Burn Now</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('error-state').style.display = 'block';
+      }
+    });
+
+    async function deleteSnap(id) {
+      if (!confirm('Are you sure you want to burn this snap immediately?')) return;
+      try {
+        const res = await fetch(`/api/snap/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          SnapUtils.showToast('Snap burned successfully', 'success');
+          setTimeout(() => location.reload(), 1000);
+        } else {
+          throw new Error('Failed to burn');
+        }
+      } catch (err) {
+        SnapUtils.showToast(err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapDrop — Instant Encrypted Sharing</title>
+  <meta name="description" content="Share anything instantly. No signup. Encrypted. Ephemeral.">
+  <meta property="og:title" content="SnapDrop">
+  <meta property="og:description" content="Instant encrypted sharing for text and files.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/editor.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/animations.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="/" class="header__logo">🔗 SnapDrop</a>
+      <nav class="header__nav">
+        <button id="theme-toggle" class="btn btn--ghost btn--sm">🌙</button>
+        <a href="https://github.com/vishnuteja452" target="_blank" rel="noopener" class="btn btn--ghost btn--sm hide-mobile">GitHub</a>
+        <div id="auth-section" class="auth-section">
+          <!-- Populated by JS -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="hero animate-fade-in-up">
+      <h1>Share anything instantly.</h1>
+      <p class="hero__subtitle">No signup. Encrypted. Ephemeral.</p>
+    </div>
+
+    <div class="card card--elevated animate-fade-in-up delay-100">
+      <div class="tabs">
+        <button id="tab-text" class="tab tab--active" data-tab="text">📝 Text</button>
+        <button id="tab-files" class="tab" data-tab="files">📁 Files</button>
+      </div>
+
+      <div id="text-panel" class="tab-panel tab-panel--active">
+        <div class="editor-toolbar">
+          <select id="language-select" class="select">
+            <option value="plaintext">Auto-detect</option>
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="htmlmixed">HTML</option>
+            <option value="css">CSS</option>
+            <option value="application/json">JSON</option>
+            <option value="markdown">Markdown</option>
+            <option value="xml">XML</option>
+            <option value="clike">Java / C++</option>
+            <option value="php">PHP</option>
+            <option value="sql">SQL</option>
+            <option value="yaml">YAML</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+            <option value="text/typescript">TypeScript</option>
+          </select>
+        </div>
+        <div id="editor-container" class="editor-wrapper"></div>
+      </div>
+
+      <div id="files-panel" class="tab-panel">
+        <div id="file-drop-zone" class="drop-zone">
+          <div class="drop-zone__content">
+            <span class="drop-zone__icon">📂</span>
+            <p>Drag & drop files here</p>
+            <p class="text-muted">or click to browse (max 5 files, 25MB total)</p>
+          </div>
+          <input type="file" id="file-input" multiple hidden>
+        </div>
+        <div id="file-list" class="file-list"></div>
+      </div>
+
+      <div class="options-bar">
+        <div class="options-bar__row">
+          <div class="option-group">
+            <label for="expiry-select" class="option-label">Expires in</label>
+            <select id="expiry-select" class="select">
+              <option value="1h">1 hour</option>
+              <option value="6h">6 hours</option>
+              <option value="24h" selected>24 hours</option>
+              <option value="7d">7 days</option>
+              <option value="30d">30 days</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label for="slug-input" class="option-label">Custom URL (optional)</label>
+            <input type="text" id="slug-input" class="input input--sm" placeholder="my-snippet" maxlength="32" pattern="[a-zA-Z0-9-_]+">
+          </div>
+        </div>
+        <div class="options-bar__row">
+          <label class="checkbox">
+            <input type="checkbox" id="password-toggle">
+            <span class="checkbox__mark"></span>
+            <span>Password protect</span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="burn-toggle">
+            <span class="checkbox__mark"></span>
+            <span>Burn after reading</span>
+          </label>
+        </div>
+        <div id="password-row" class="option-group" style="display:none">
+          <input type="password" id="password-input" class="input" placeholder="Enter a password...">
+        </div>
+      </div>
+
+      <button id="create-btn" class="btn btn--primary btn--lg btn--full" style="margin-top: 24px;">
+        <span class="btn__text">✨ Create Snap</span>
+        <span class="btn__loading" style="display:none"><span class="loading-spinner loading-spinner--sm"></span> Creating...</span>
+      </button>
+    </div>
+
+    <div class="features animate-fade-in-up delay-200">
+      <div class="feature">
+        <span class="feature__icon">🔒</span>
+        <h3 class="feature__title">End-to-End Encrypted</h3>
+        <p class="feature__desc">Your content is encrypted in the browser. We never see it.</p>
+      </div>
+      <div class="feature">
+        <span class="feature__icon">⏱️</span>
+        <h3 class="feature__title">Auto-Expires</h3>
+        <p class="feature__desc">Content self-destructs after your chosen time period.</p>
+      </div>
+      <div class="feature">
+        <span class="feature__icon">⚡</span>
+        <h3 class="feature__title">Zero Friction</h3>
+        <p class="feature__desc">No signup, no install. Just paste and share.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="result-modal" class="modal" style="display:none">
+    <div class="modal__backdrop"></div>
+    <div class="modal__content card card--elevated">
+      <div class="modal__header">
+        <h2>🎉 Snap Created!</h2>
+        <button id="modal-close" class="btn btn--ghost btn--sm">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="result-url-box">
+          <input type="text" id="result-url" class="input" readonly>
+          <button id="copy-url-btn" class="btn btn--primary">Copy</button>
+        </div>
+        <div style="text-align: center;">
+          <div id="result-qr" class="qr-container"></div>
+        </div>
+        <div class="share-buttons">
+          <button id="share-whatsapp" class="btn btn--ghost">📱 WhatsApp</button>
+          <button id="share-telegram" class="btn btn--ghost">✈️ Telegram</button>
+          <button id="share-twitter" class="btn btn--ghost">🐦 Twitter</button>
+        </div>
+        <p id="result-expiry" class="text-muted" style="text-align: center; margin-top: 16px;"></p>
+        <p id="result-burn-warning" class="text-warning" style="display:none; text-align: center; margin-top: 8px;">⚠️ This snap will be destroyed after first view</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <footer class="footer animate-fade-in delay-300">
+    <p>Open source · Privacy-first · Zero tracking</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/markdown/markdown.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/php/php.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/sql/sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/yaml/yaml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/go/go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/rust/rust.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/display/placeholder.min.js"></script>
+  
+  <script src="/js/utils.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/crypto.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/qr.js"></script>
+  <script src="/js/editor.js"></script>
+  <script src="/js/file-upload.js"></script>
+  <script src="/js/share.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapDrop — View Snap</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/editor.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/animations.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="/" class="header__logo">🔗 SnapDrop</a>
+      <nav class="header__nav">
+        <a href="/" class="btn btn--secondary btn--sm">+ New Snap</a>
+        <button id="theme-toggle" class="btn btn--ghost btn--sm">🌙</button>
+        <div id="auth-section" class="auth-section">
+          <!-- Populated by JS -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="loading-state" class="empty-state animate-fade-in">
+      <div class="loading-spinner"></div>
+      <p style="margin-top: 16px;">Decrypting snap...</p>
+    </div>
+
+    <div id="error-state" class="empty-state animate-fade-in" style="display:none">
+      <span class="empty-state__icon">😕</span>
+      <h2 id="error-title">Snap Not Found</h2>
+      <p id="error-message" class="text-muted" style="margin: 16px 0;">This snap doesn't exist or has expired.</p>
+      <a href="/" class="btn btn--primary">Create a New Snap</a>
+    </div>
+
+    <div id="burned-state" class="burned-notice animate-fade-in-up" style="display:none">
+      <span class="burned-notice__icon">🔥</span>
+      <h2>This snap has been burned</h2>
+      <p class="text-muted" style="margin: 16px 0;">It was viewed once and destroyed.</p>
+      <a href="/" class="btn btn--primary">Create a New Snap</a>
+    </div>
+
+    <div id="password-gate" class="password-gate animate-fade-in-up" style="display:none">
+      <div class="card card--elevated password-gate__card">
+        <span class="password-gate__icon">🔒</span>
+        <h2>This snap is protected</h2>
+        <p class="text-muted">Enter the password to view it</p>
+        <div class="password-gate__form">
+          <input type="password" id="password-field" class="input" placeholder="Enter password...">
+          <button id="password-submit" class="btn btn--primary">Unlock Snap</button>
+        </div>
+        <p id="password-error" class="text-error" style="display:none; margin-top: 12px;">Incorrect password</p>
+      </div>
+    </div>
+
+    <div id="content-display" style="display:none" class="animate-fade-in-up">
+      <div id="text-view" class="card card--elevated" style="margin-bottom: 24px;">
+        <div class="content-header">
+          <span id="snap-language" class="badge">Plain Text</span>
+          <div class="content-actions">
+            <button id="copy-content-btn" class="btn btn--secondary btn--sm">📋 Copy</button>
+            <a id="raw-btn" href="#" target="_blank" class="btn btn--ghost btn--sm">Raw</a>
+          </div>
+        </div>
+        <div id="code-display" class="editor-wrapper editor-wrapper--readonly"></div>
+      </div>
+
+      <div id="file-view" style="display:none; margin-bottom: 24px;">
+        <div class="card card--elevated">
+          <h2 id="file-count" style="margin-bottom: 16px;">📁 0 files shared</h2>
+          <div id="file-list-view" class="file-list" style="margin-bottom: 24px;"></div>
+        </div>
+      </div>
+
+      <div class="meta-info">
+        <span id="snap-created">Created: --</span>
+        <span class="meta-info__sep">·</span>
+        <span id="snap-expires">Expires: --</span>
+        <span class="meta-info__sep">·</span>
+        <span id="snap-views">Views: --</span>
+      </div>
+
+      <div class="card card--elevated share-card" style="text-align: center; margin-top: 32px; padding: 32px;">
+        <div class="share-card__inner">
+          <h3 style="margin-bottom: 16px;">Share this snap</h3>
+          <div id="share-qr" class="qr-container"></div>
+          <div class="share-buttons share-buttons--vertical" style="max-width: 250px; margin: 0 auto;">
+            <button id="share-copy-link" class="btn btn--secondary">🔗 Copy Link</button>
+            <button id="share-whatsapp-view" class="btn btn--ghost">📱 WhatsApp</button>
+            <button id="share-telegram-view" class="btn btn--ghost">✈️ Telegram</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <footer class="footer">
+    <p>Open source · Privacy-first · Zero tracking</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/markdown/markdown.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/php/php.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/sql/sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/yaml/yaml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/go/go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/rust/rust.min.js"></script>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/crypto.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/qr.js"></script>
+  <script src="/js/editor.js"></script>
+  <script src="/js/share.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/view.js"></script>
+</body>
+</html>

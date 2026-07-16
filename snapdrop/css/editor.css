@@ -1,0 +1,90 @@
+.editor-wrapper {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-editor);
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--transition-fast);
+}
+
+.editor-wrapper:focus-within {
+  border-color: var(--border-focus);
+}
+
+.editor-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-tertiary);
+}
+
+.editor-toolbar .select {
+  width: auto;
+  min-width: 150px;
+}
+
+.CodeMirror {
+  flex: 1;
+  height: auto;
+  min-height: 300px;
+  font-family: var(--font-mono) !important;
+  font-size: 14px;
+  background: var(--bg-editor) !important;
+  color: var(--text-primary) !important;
+  padding: 12px 0;
+}
+
+.CodeMirror-gutters {
+  background: var(--bg-editor) !important;
+  border-right: 1px solid var(--border) !important;
+  padding-right: 8px;
+}
+
+.CodeMirror-linenumber {
+  color: var(--text-muted) !important;
+}
+
+.CodeMirror-cursor {
+  border-left: 2px solid var(--accent-primary) !important;
+}
+
+.CodeMirror-selected {
+  background: rgba(124, 58, 237, 0.3) !important;
+}
+
+.CodeMirror-line::selection, .CodeMirror-line>span::selection, .CodeMirror-line>span>span::selection {
+  background: rgba(124, 58, 237, 0.3);
+}
+
+/* Syntax Highlighting overrides for dark theme */
+.cm-s-default .cm-keyword { color: #c678dd; }
+.cm-s-default .cm-operator { color: #56b6c2; }
+.cm-s-default .cm-variable { color: #e06c75; }
+.cm-s-default .cm-variable-2 { color: #e5c07b; }
+.cm-s-default .cm-variable-3 { color: #d19a66; }
+.cm-s-default .cm-builtin { color: #56b6c2; }
+.cm-s-default .cm-atom { color: #d19a66; }
+.cm-s-default .cm-number { color: #d19a66; }
+.cm-s-default .cm-def { color: #61afef; }
+.cm-s-default .cm-string { color: #98c379; }
+.cm-s-default .cm-string-2 { color: #98c379; }
+.cm-s-default .cm-comment { color: #5c6370; font-style: italic; }
+.cm-s-default .cm-header { color: #e06c75; }
+.cm-s-default .cm-meta { color: #56b6c2; }
+.cm-s-default .cm-qualifier { color: #d19a66; }
+.cm-s-default .cm-property { color: #56b6c2; }
+
+.editor-wrapper--readonly .CodeMirror-cursor {
+  display: none !important;
+}
+
+.editor-wrapper--readonly .CodeMirror {
+  background: var(--bg-primary) !important;
+}
+
+.editor-wrapper--readonly .CodeMirror-gutters {
+  background: var(--bg-primary) !important;
+}
