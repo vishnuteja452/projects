@@ -7,8 +7,9 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Java](https://img.shields.io/badge/Java_17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 
-**A curated collection of full-stack web applications showcasing backend architecture, REST API design, authentication systems, and modern frontend development.**
+**A curated collection of full-stack web and Core Java systems applications showcasing backend architecture, peer-to-peer networking, authentication systems, and modern UI development.**
 
 ---
 
@@ -22,6 +23,7 @@
 | 2 | [**Basecamp PM System**](./basecamp_pm_system) | Project management dashboard | Node.js · Express 5 · MongoDB · JWT · Nodemailer |
 | 3 | [**General Electric Elevators**](./general_electric_elevators) | Corporate enterprise portal | Node.js · Express · MongoDB · JWT · Vanilla JS |
 | 4 | [**Postra**](./postra) | Threaded discussion forum | Node.js · Express · MongoDB · Passport.js · Google OAuth |
+| 5 | [**DropLink**](./droplink) | Peer-to-peer LAN file & folder sharing desktop app | Java 17 · Swing · TCP/UDP Sockets · SHA-256 · Maven · JUnit 5 |
 
 ---
 
@@ -182,6 +184,55 @@ vidtube/
 </td>
 </tr>
 </table>
+
+---
+
+## 🔗 DropLink
+
+> A genuine peer-to-peer local network (LAN/Wi-Fi) file & folder sharing desktop application built in Core Java & Swing — featuring custom TCP framing, UDP peer discovery, SHA-256 integrity verification, and zero cloud dependencies.
+
+![DropLink Live Transfer Demo](./droplink/docs/demo/droplink-demo.gif)
+
+<table>
+<tr>
+<td width="50%">
+
+### ✨ Key Features
+- 🌐 Direct peer-to-peer TCP chunked streaming (no cloud upload)
+- 📡 UDP broadcast LAN peer discovery + manual IP:port fallback
+- 📁 Multi-file & recursive folder sharing preserving relative paths
+- 🛡️ Explicit incoming transfer approval dialog & path-traversal protection
+- 🔐 Streaming SHA-256 checksum verification with atomic `.part` commits
+- 📊 Live transfer cards (speed, ETA, byte progress, cancellation)
+- 📜 Persistent JSON transfer history with search & filters
+- ✅ 27 automated JUnit 5 unit & integration tests
+
+</td>
+<td width="50%">
+
+### 🛠 Tech Stack
+| Layer | Technology |
+|-------|-----------|
+| Language | Core Java 17+ |
+| Desktop UI | Java Swing · AWT / Java2D (Light & Dark themes) |
+| Networking | `Socket` · `ServerSocket` · `DatagramSocket` · `ExecutorService` |
+| Security | SHA-256 (`MessageDigest`) · `SecureRandom` · Path Sanitization |
+| Persistence | Local JSON (Jackson `ObjectMapper`) |
+| Build & Test | Apache Maven · JUnit 5 |
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>📖 Documentation & Architecture</b></summary>
+
+- [**README & Setup Guide**](./droplink/README.md)
+- [**System Architecture**](./droplink/ARCHITECTURE.md)
+- [**TCP/UDP Binary Protocol Spec**](./droplink/NETWORK_PROTOCOL.md)
+- [**Testing Guide (27 JUnit 5 Tests)**](./droplink/TESTING.md)
+
+</details>
 
 ---
 
