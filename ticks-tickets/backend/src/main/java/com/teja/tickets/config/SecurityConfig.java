@@ -1,10 +1,10 @@
 package com.teja.tickets.config;
 
 import com.teja.tickets.filters.UserProvisioningFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
@@ -12,6 +12,9 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
+
+  @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri:}")
+  private String jwtIssuerUri;
 
   @Bean
   public SecurityFilterChain filterChain(
@@ -29,12 +32,15 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session ->
-            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .oauth2ResourceServer(oauth2 ->
-            oauth2.jwt(jwt ->
-                jwt.jwtAuthenticationConverter(jwtAuthenticationConverter) // <= This here
-            ))
-        .addFilterAfter(userProvisioningFilter, BearerTokenAuthenticationFilter.class);
+            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+    if (jwtIssuerUri != null && !jwtIssuerUri.isBlank()) {
+      http
+          .oauth2ResourceServer(oauth2 ->
+              oauth2.jwt(jwt ->
+                  jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
+          .addFilterAfter(userProvisioningFilter, BearerTokenAuthenticationFilter.class);
+    }
 
     return http.build();
   }
