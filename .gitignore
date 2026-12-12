@@ -1,9 +1,37 @@
+# Dependencies & build outputs
 node_modules/
 dist/
+dist-ssr/
 target/
+build/
+
+# Environment & local secrets
 .env
 .env.*
 !.env.example
+*.local
+secrets/
+.secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+
+# Local Spring Boot overrides
+application-local.properties
+application-local.yml
+application-local.yaml
+application-prod.*
+application-secret.*
+
+# Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -12,3 +40,11 @@ logs
 *.pid
 *.seed
 *.pid.lock
+
+# IDE, OS & agent files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+.gemini/
