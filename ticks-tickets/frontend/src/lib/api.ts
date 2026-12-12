@@ -14,6 +14,9 @@ import {
   UpdateEventRequest,
 } from "@/domain/domain";
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const apiUrl = (path: string) => `${API_BASE}${path}`;
+
 const parseResponseBody = async (response: Response): Promise<unknown> => {
   const rawText = await response.text();
   if (!rawText) {
@@ -76,7 +79,7 @@ export const createEvent = async (
   accessToken: string,
   request: CreateEventRequest,
 ): Promise<void> => {
-  const response = await fetch("/api/v1/events", {
+  const response = await fetch(apiUrl("/api/v1/events"), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -93,7 +96,7 @@ export const updateEvent = async (
   id: string,
   request: UpdateEventRequest,
 ): Promise<void> => {
-  const response = await fetch(`/api/v1/events/${id}`, {
+  const response = await fetch(apiUrl(`/api/v1/events/${id}`), {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -109,7 +112,7 @@ export const listEvents = async (
   accessToken: string,
   page: number,
 ): Promise<SpringBootPagination<EventSummary>> => {
-  const response = await fetch(`/api/v1/events?page=${page}&size=2`, {
+  const response = await fetch(apiUrl(`/api/v1/events?page=${page}&size=2`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -124,7 +127,7 @@ export const getEvent = async (
   accessToken: string,
   id: string,
 ): Promise<EventDetails> => {
-  const response = await fetch(`/api/v1/events/${id}`, {
+  const response = await fetch(apiUrl(`/api/v1/events/${id}`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -139,7 +142,7 @@ export const deleteEvent = async (
   accessToken: string,
   id: string,
 ): Promise<void> => {
-  const response = await fetch(`/api/v1/events/${id}`, {
+  const response = await fetch(apiUrl(`/api/v1/events/${id}`), {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -153,7 +156,7 @@ export const deleteEvent = async (
 export const listPublishedEvents = async (
   page: number,
 ): Promise<SpringBootPagination<PublishedEventSummary>> => {
-  const response = await fetch(`/api/v1/published-events?page=${page}&size=4`, {
+  const response = await fetch(apiUrl(`/api/v1/published-events?page=${page}&size=4`), {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -170,7 +173,7 @@ export const searchPublishedEvents = async (
   page: number,
 ): Promise<SpringBootPagination<PublishedEventSummary>> => {
   const response = await fetch(
-    `/api/v1/published-events?q=${encodeURIComponent(query)}&page=${page}&size=4`,
+    apiUrl(`/api/v1/published-events?q=${encodeURIComponent(query)}&page=${page}&size=4`),
     {
       method: "GET",
       headers: {
@@ -187,7 +190,7 @@ export const searchPublishedEvents = async (
 export const getPublishedEvent = async (
   id: string,
 ): Promise<PublishedEventDetails> => {
-  const response = await fetch(`/api/v1/published-events/${id}`, {
+  const response = await fetch(apiUrl(`/api/v1/published-events/${id}`), {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -202,7 +205,7 @@ export const createCheckoutSession = async (
   eventId: string,
   ticketTypeId: string,
 ): Promise<CreateCheckoutSessionResponse> => {
-  const response = await fetch("/api/v1/payments/checkout-session", {
+  const response = await fetch(apiUrl("/api/v1/payments/checkout-session"), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -220,7 +223,7 @@ export const purchaseTicket = async (
   ticketTypeId: string,
 ): Promise<void> => {
   const response = await fetch(
-    `/api/v1/events/${eventId}/ticket-types/${ticketTypeId}/tickets`,
+    apiUrl(`/api/v1/events/${eventId}/ticket-types/${ticketTypeId}/tickets`),
     {
       method: "POST",
       headers: {
@@ -237,7 +240,7 @@ export const listTickets = async (
   accessToken: string,
   page: number,
 ): Promise<SpringBootPagination<TicketSummary>> => {
-  const response = await fetch(`/api/v1/tickets?page=${page}&size=8`, {
+  const response = await fetch(apiUrl(`/api/v1/tickets?page=${page}&size=8`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -252,7 +255,7 @@ export const getTicket = async (
   accessToken: string,
   id: string,
 ): Promise<TicketDetails> => {
-  const response = await fetch(`/api/v1/tickets/${id}`, {
+  const response = await fetch(apiUrl(`/api/v1/tickets/${id}`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -267,7 +270,7 @@ export const getTicketQr = async (
   accessToken: string,
   id: string,
 ): Promise<Blob> => {
-  const response = await fetch(`/api/v1/tickets/${id}/qr-codes`, {
+  const response = await fetch(apiUrl(`/api/v1/tickets/${id}/qr-codes`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -284,7 +287,7 @@ export const validateTicket = async (
   accessToken: string,
   request: TicketValidationRequest,
 ): Promise<TicketValidationResponse> => {
-  const response = await fetch(`/api/v1/ticket-validations`, {
+  const response = await fetch(apiUrl(`/api/v1/ticket-validations`), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
