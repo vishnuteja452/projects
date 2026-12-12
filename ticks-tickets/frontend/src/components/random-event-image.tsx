@@ -1,14 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const RandomEventImage: React.FC = () => {
-  const [imageSrc, setImageSrc] = useState("");
+  const [imageSrc] = useState(
+    () => `/event-image-${Math.floor(Math.random() * 4) + 1}.webp`,
+  );
 
-  useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * 4) + 1;
-    setImageSrc(`/event-image-${randomIndex}.webp`);
-  }, []);
-
-  return <img src={imageSrc} alt="Random Event" className="object-cover" />;
+  return <img src={imageSrc} alt="Event" className="w-full h-full object-cover" />;
 };
 
 export default RandomEventImage;

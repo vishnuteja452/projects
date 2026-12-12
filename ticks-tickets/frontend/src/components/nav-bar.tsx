@@ -74,12 +74,12 @@ const NavBar: React.FC<NavBarProps> = ({
                 placeholder="Search events or venues..."
                 value={currentSearch}
                 onChange={(e) => handleSearchInput(e.target.value)}
-                className="flex-1 bg-white text-slate-900 px-3 text-sm outline-none placeholder:text-slate-500"
+                className="flex-1 min-w-0 bg-white text-slate-900 px-3 text-sm outline-none placeholder:text-slate-500"
               />
               <button
                 type="submit"
                 aria-label="Search"
-                className="bg-[#1d4ed8] hover:bg-[#1e40af] text-white px-4 flex items-center justify-center gap-1.5 text-sm font-medium cursor-pointer"
+                className="bg-[#1d4ed8] hover:bg-[#1e40af] text-white px-4 flex items-center justify-center gap-1.5 text-sm font-medium cursor-pointer shrink-0"
               >
                 <Search className="h-4 w-4" />
                 <span className="hidden sm:inline">Search</span>

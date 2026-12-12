@@ -8,6 +8,8 @@
 [![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Java](https://img.shields.io/badge/Java_17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
 **A curated collection of full-stack web and Core Java systems applications showcasing backend architecture, peer-to-peer networking, authentication systems, and modern UI development.**
 
@@ -241,6 +243,8 @@ vidtube/
 
 > A full-stack event ticketing and QR gate-validation platform powered by Spring Boot, Keycloak RBAC, PostgreSQL, ZXing QR generation, Stripe Checkout, and React + TypeScript.
 
+![Ticks Tickets Live Demo](./ticks-tickets/docs/demo/ticks-tickets-demo.gif)
+
 <table>
 <tr>
 <td width="50%">
@@ -272,6 +276,7 @@ vidtube/
 <summary><b>📖 Setup & Architecture</b></summary>
 
 - [**Ticks Tickets README & Setup Guide**](./ticks-tickets/README.md)
+- [**System Architecture**](./ticks-tickets/ARCHITECTURE.md)
 
 </details>
 
