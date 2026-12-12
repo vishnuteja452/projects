@@ -24,6 +24,7 @@
 | 3 | [**General Electric Elevators**](./general_electric_elevators) | Corporate enterprise portal | Node.js · Express · MongoDB · JWT · Vanilla JS |
 | 4 | [**Postra**](./postra) | Threaded discussion forum | Node.js · Express · MongoDB · Passport.js · Google OAuth |
 | 5 | [**DropLink**](./droplink) | Peer-to-peer LAN file & folder sharing desktop app | Java 17 · Swing · TCP/UDP Sockets · SHA-256 · Maven · JUnit 5 |
+| 6 | [**Ticks Tickets**](./ticks-tickets) | Full-stack event ticketing & QR validation platform | Spring Boot 4 · Java 25 · PostgreSQL · Keycloak · React 19 · Stripe |
 
 ---
 
@@ -231,6 +232,46 @@ vidtube/
 - [**System Architecture**](./droplink/ARCHITECTURE.md)
 - [**TCP/UDP Binary Protocol Spec**](./droplink/NETWORK_PROTOCOL.md)
 - [**Testing Guide (27 JUnit 5 Tests)**](./droplink/TESTING.md)
+
+</details>
+
+---
+
+## 🎫 Ticks Tickets
+
+> A full-stack event ticketing and QR gate-validation platform powered by Spring Boot, Keycloak RBAC, PostgreSQL, ZXing QR generation, Stripe Checkout, and React + TypeScript.
+
+<table>
+<tr>
+<td width="50%">
+
+### ✨ Key Features
+- 🔐 OAuth2/OIDC authentication & RBAC via Keycloak (`ROLE_ORGANIZER`, `ROLE_ATTENDEE`, `ROLE_STAFF`)
+- 🎫 Event & ticket tier management with pessimistic inventory locking
+- 📱 Server-generated 300×300 PNG QR passes via ZXing
+- 📷 Live camera QR scanner & manual ticket ID gate validation
+- 💳 Stripe Checkout + idempotent webhook fulfillment (with local demo checkout fallback)
+
+</td>
+<td width="50%">
+
+### 🛠 Tech Stack
+| Layer | Technology |
+|-------|-----------|
+| Backend | Java 25 · Spring Boot 4.2 · Spring Security · JPA |
+| Database | PostgreSQL · Hibernate |
+| Auth | Keycloak OIDC · JWT Resource Server |
+| Payments & QR | Stripe Java SDK · ZXing |
+| Frontend | React 19 · TypeScript · Vite · Tailwind CSS |
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>📖 Setup & Architecture</b></summary>
+
+- [**Ticks Tickets README & Setup Guide**](./ticks-tickets/README.md)
 
 </details>
 
