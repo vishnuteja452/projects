@@ -20,15 +20,9 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 
   Page<Event> findByStatus(EventStatusEnum status, Pageable pageable);
 
-  @Query(value = "SELECT * FROM events WHERE " +
-      "status = 'PUBLISHED' AND " +
-      "to_tsvector('english', COALESCE(name, '') || ' ' || COALESCE(venue, '')) " +
-      "@@ plainto_tsquery('english', :searchTerm)",
-      countQuery = "SELECT count(*) FROM events WHERE " +
-          "status = 'PUBLISHED' AND " +
-          "to_tsvector('english', COALESCE(name, '') || ' ' || COALESCE(venue, '')) " +
-          "@@ plainto_tsquery('english', :searchTerm)",
-      nativeQuery = true)
+  @Query("SELECT e FROM Event e WHERE e.status = com.teja.tickets.domain.entities.EventStatusEnum.PUBLISHED AND ("
+      + "LOWER(e.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR "
+      + "LOWER(e.venue) LIKE LOWER(CONCAT('%', :searchTerm, '%')))")
   Page<Event> searchEvents(@Param("searchTerm") String searchTerm, Pageable pageable);
 
   Optional<Event> findByIdAndStatus(UUID id, EventStatusEnum status);

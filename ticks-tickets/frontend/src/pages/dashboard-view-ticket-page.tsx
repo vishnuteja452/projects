@@ -4,7 +4,7 @@ import { getTicket, getTicketQr } from "@/lib/api";
 import { formatSafeDate } from "@/lib/utils";
 import { Calendar, DollarSign, MapPin, Tag } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "@/lib/auth";
 import { Link, useParams } from "react-router";
 
 const DashboardViewTicketPage: React.FC = () => {

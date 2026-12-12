@@ -8,7 +8,7 @@ import {
 } from "@/domain/domain";
 import { AlertCircle, Check, X } from "lucide-react";
 import { validateTicket } from "@/lib/api";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "@/lib/auth";
 
 const DashboardValidateQrPage: React.FC = () => {
   const { isLoading, user } = useAuth();

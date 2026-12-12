@@ -1,5 +1,5 @@
 import NavBar from "@/components/nav-bar";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "@/lib/auth";
 import { useNavigate } from "react-router";
 
 const OrganizersLandingPage: React.FC = () => {

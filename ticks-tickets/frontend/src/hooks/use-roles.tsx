@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "@/lib/auth";
 import { jwtDecode } from "jwt-decode";
 
 interface UseRolesReturn {

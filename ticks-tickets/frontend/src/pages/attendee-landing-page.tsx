@@ -1,4 +1,4 @@
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "@/lib/auth";
 import { Link } from "react-router";
 import { AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -107,13 +107,11 @@ const AttendeeLandingPage: React.FC = () => {
               </Link>
             </div>
           </div>
-          <div className="hidden md:block h-52 border-l border-slate-200 bg-slate-100">
-            <img
-              src="/organizers-landing-hero.png"
-              alt="Live event crowd"
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <div
+            role="img"
+            aria-label="Live event crowd"
+            className="hidden md:block h-52 border-l border-slate-200 bg-slate-100 bg-[url('/organizers-landing-hero.png')] bg-cover bg-center"
+          />
         </div>
       </div>
 
@@ -170,7 +168,9 @@ const AttendeeLandingPage: React.FC = () => {
       <main className="max-w-[1440px] mx-auto px-4 pb-12">
         {publishedEvents && publishedEvents.content.length === 0 ? (
           <div className="bg-slate-50 border border-slate-200 rounded-[4px] p-8 text-center text-sm text-slate-600">
-            No published events match your search.
+            {query.trim().length > 0
+              ? "No published events match your search."
+              : "No published events are currently available."}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

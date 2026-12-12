@@ -3,7 +3,7 @@ import { PublishedEventDetails } from "@/domain/domain";
 import { createCheckoutSession, getPublishedEvent } from "@/lib/api";
 import { AlertCircle, CheckCircle, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "@/lib/auth";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 const PurchaseTicketPage: React.FC = () => {
