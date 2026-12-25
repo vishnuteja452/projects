@@ -8,6 +8,7 @@ import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
+import com.teja.tickets.domain.dtos.ConfirmCheckoutSessionResponseDto;
 import com.teja.tickets.domain.dtos.CreateCheckoutSessionResponseDto;
 import com.teja.tickets.domain.entities.EventStatusEnum;
 import com.teja.tickets.domain.entities.TicketType;
@@ -21,6 +22,7 @@ import com.teja.tickets.repositories.UserRepository;
 import com.teja.tickets.services.PaymentService;
 import com.teja.tickets.services.TicketTypeService;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -78,6 +80,7 @@ public class StripePaymentServiceImpl implements PaymentService {
     }
 
     long unitAmountCents = BigDecimal.valueOf(ticketType.getPrice())
+        .setScale(2, RoundingMode.HALF_UP)
         .movePointRight(2)
         .longValueExact();
 
@@ -116,11 +119,13 @@ public class StripePaymentServiceImpl implements PaymentService {
         ticketType.getName()
     );
 
-    SessionCreateParams.LineItem.PriceData.ProductData productData =
+    SessionCreateParams.LineItem.PriceData.ProductData.Builder productDataBuilder =
         SessionCreateParams.LineItem.PriceData.ProductData.builder()
-            .setName(itemTitle)
-            .setDescription(ticketType.getDescription())
-            .build();
+            .setName(itemTitle);
+    if (ticketType.getDescription() != null && !ticketType.getDescription().isBlank()) {
+      productDataBuilder.setDescription(ticketType.getDescription());
+    }
+    SessionCreateParams.LineItem.PriceData.ProductData productData = productDataBuilder.build();
 
     SessionCreateParams.LineItem.PriceData priceData =
         SessionCreateParams.LineItem.PriceData.builder()
@@ -154,6 +159,54 @@ public class StripePaymentServiceImpl implements PaymentService {
     } catch (StripeException ex) {
       throw new PaymentProcessingException(
           "Unable to start Stripe Checkout: " + ex.getMessage(), ex
+      );
+    }
+  }
+
+  @Override
+  public ConfirmCheckoutSessionResponseDto confirmCheckoutSession(UUID userId, String sessionId) {
+    if ("free".equalsIgnoreCase(sessionId) || sessionId.startsWith("demo_")) {
+      return new ConfirmCheckoutSessionResponseDto(sessionId, "paid", true);
+    }
+
+    if (stripeSecretKey == null || stripeSecretKey.isBlank()) {
+      throw new PaymentProcessingException("Stripe secret key is not configured");
+    }
+
+    try {
+      RequestOptions requestOptions = RequestOptions.builder()
+          .setApiKey(stripeSecretKey)
+          .build();
+      Session session = Session.retrieve(sessionId, requestOptions);
+
+      String sessionUserId = session.getMetadata() != null
+          ? session.getMetadata().get("userId")
+          : null;
+      String ticketTypeIdRaw = session.getMetadata() != null
+          ? session.getMetadata().get("ticketTypeId")
+          : null;
+
+      if (sessionUserId == null || !sessionUserId.equals(userId.toString())) {
+        throw new PaymentProcessingException("Checkout session does not belong to the authenticated user");
+      }
+      if (ticketTypeIdRaw == null) {
+        throw new PaymentProcessingException("Stripe session metadata is missing ticketTypeId");
+      }
+      if (!"paid".equalsIgnoreCase(session.getPaymentStatus())) {
+        throw new PaymentProcessingException("Payment has not been completed for this session");
+      }
+
+      boolean alreadyIssued = ticketRepository.existsByStripeSessionId(session.getId());
+      if (!alreadyIssued) {
+        ticketTypeService.purchaseTicket(userId, UUID.fromString(ticketTypeIdRaw), session.getId());
+        log.info("Confirmed and issued ticket for session {} (user {}, ticketType {})",
+            session.getId(), userId, ticketTypeIdRaw);
+      }
+
+      return new ConfirmCheckoutSessionResponseDto(session.getId(), session.getPaymentStatus(), true);
+    } catch (StripeException ex) {
+      throw new PaymentProcessingException(
+          "Unable to verify Stripe Checkout session: " + ex.getMessage(), ex
       );
     }
   }

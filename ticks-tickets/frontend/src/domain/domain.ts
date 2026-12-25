@@ -205,3 +205,9 @@ export interface CreateCheckoutSessionResponse {
   checkoutUrl: string;
   sessionId: string;
 }
+
+export interface ConfirmCheckoutSessionResponse {
+  sessionId: string;
+  paymentStatus: string;
+  ticketIssued: boolean;
+}

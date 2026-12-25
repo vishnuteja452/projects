@@ -2,6 +2,8 @@ package com.teja.tickets.controllers;
 
 import static com.teja.tickets.util.JwtUtil.parseUserId;
 
+import com.teja.tickets.domain.dtos.ConfirmCheckoutSessionRequestDto;
+import com.teja.tickets.domain.dtos.ConfirmCheckoutSessionResponseDto;
 import com.teja.tickets.domain.dtos.CreateCheckoutSessionRequestDto;
 import com.teja.tickets.domain.dtos.CreateCheckoutSessionResponseDto;
 import com.teja.tickets.services.PaymentService;
@@ -31,6 +33,18 @@ public class PaymentController {
         parseUserId(jwt),
         request.getEventId(),
         request.getTicketTypeId()
+    );
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping(path = "/confirm-session")
+  public ResponseEntity<ConfirmCheckoutSessionResponseDto> confirmCheckoutSession(
+      @AuthenticationPrincipal Jwt jwt,
+      @Valid @RequestBody ConfirmCheckoutSessionRequestDto request
+  ) {
+    ConfirmCheckoutSessionResponseDto response = paymentService.confirmCheckoutSession(
+        parseUserId(jwt),
+        request.getSessionId()
     );
     return ResponseEntity.ok(response);
   }

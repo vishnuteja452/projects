@@ -1,4 +1,5 @@
 import {
+  ConfirmCheckoutSessionResponse,
   CreateCheckoutSessionResponse,
   CreateEventRequest,
   EventDetails,
@@ -215,6 +216,22 @@ export const createCheckoutSession = async (
   });
 
   return parseJsonResponse<CreateCheckoutSessionResponse>(response);
+};
+
+export const confirmCheckoutSession = async (
+  accessToken: string,
+  sessionId: string,
+): Promise<ConfirmCheckoutSessionResponse> => {
+  const response = await fetch(apiUrl("/api/v1/payments/confirm-session"), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ sessionId }),
+  });
+
+  return parseJsonResponse<ConfirmCheckoutSessionResponse>(response);
 };
 
 export const purchaseTicket = async (
